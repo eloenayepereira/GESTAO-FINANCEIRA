@@ -1,0 +1,207 @@
+--
+-- Banco de dados: `gestao_financeira`
+--
+CREATE DATABASE IF NOT EXISTS `gestao_financeira` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `gestao_financeira`;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura da tabela `categoria`
+--
+
+CREATE TABLE `categoria` (
+  `CategoriaId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT '',
+  `Nome` varchar(100) NOT NULL,
+  `Ativo` tinyint(1) NOT NULL,
+  `Excluido` tinyint(1) NOT NULL,
+  `DataAlteracao` datetime DEFAULT NULL,
+  `DataRegistro` datetime NOT NULL,
+  `UsuarioId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Acionadores `categoria`
+--
+DELIMITER $$
+CREATE TRIGGER `Categoria_IdentityTgr` BEFORE INSERT ON `categoria` FOR EACH ROW BEGIN
+SET NEW.CategoriaId = UUID();
+DROP TEMPORARY TABLE IF EXISTS tmpIdentity_Categoria;
+CREATE TEMPORARY TABLE tmpIdentity_Categoria (guid CHAR(36))ENGINE=MEMORY;
+INSERT INTO tmpIdentity_Categoria VALUES(New.CategoriaId);
+END
+$$
+DELIMITER ;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura da tabela `financeiro`
+--
+
+CREATE TABLE `financeiro` (
+  `FinanceiroId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT '',
+  `Descricao` varchar(250) NOT NULL,
+  `TipoFinanceiro` int(11) NOT NULL,
+  `DataLancamento` datetime NOT NULL,
+  `DataAlteracao` datetime DEFAULT NULL,
+  `Valor` decimal(18,2) NOT NULL,
+  `CategoriaId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT '',
+  `UsuarioId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Acionadores `financeiro`
+--
+DELIMITER $$
+CREATE TRIGGER `Financeiro_IdentityTgr` BEFORE INSERT ON `financeiro` FOR EACH ROW BEGIN
+SET NEW.FinanceiroId = UUID();
+DROP TEMPORARY TABLE IF EXISTS tmpIdentity_Financeiro;
+CREATE TEMPORARY TABLE tmpIdentity_Financeiro (guid CHAR(36))ENGINE=MEMORY;
+INSERT INTO tmpIdentity_Financeiro VALUES(New.FinanceiroId);
+END
+$$
+DELIMITER ;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura da tabela `log`
+--
+
+CREATE TABLE `log` (
+  `LogId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT '',
+  `TipoLog` varchar(20) NOT NULL,
+  `NomeUsuario` varchar(1000) DEFAULT NULL,
+  `TipoUsuario` varchar(1000) DEFAULT NULL,
+  `Descricao` varchar(500) NOT NULL,
+  `DataRegistro` datetime NOT NULL,
+  `UsuarioId` char(36) CHARACTER SET latin1 COLLATE latin1_bin DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Extraindo dados da tabela `log`
+--
+
+INSERT INTO `log` (`LogId`, `TipoLog`, `NomeUsuario`, `TipoUsuario`, `Descricao`, `DataRegistro`, `UsuarioId`) VALUES
+('2de2b585-34a6-4698-8801-8ab327cd0d47', 'Create', '', '', 'Usuário eloenay se cadastrou no dia 17/01/2023 00:18:57', '2023-01-17 00:18:57', NULL),
+('a0357b28-9da3-4a90-b6ff-5913aba03688', 'Update', 'eloenay', 'Usuario', 'Atualizado o usuário eloenay com o perfil Usuário', '2023-01-17 00:19:41', '88bfd68e-95fc-11ed-9a7a-641c6785fd4b');
+
+-- -------------------------------------------------------
+
+--
+-- Estrutura da tabela `usuario`
+--
+
+CREATE TABLE `usuario` (
+  `UsuarioId` char(36) CHARACTER SET latin1 COLLATE latin1_bin NOT NULL DEFAULT '',
+  `Nome` varchar(250) NOT NULL,
+  `Login` varchar(50) NOT NULL,
+  `Senha` varchar(1000) NOT NULL,
+  `Email` varchar(1000) NOT NULL,
+  `EmailConfirmado` tinyint(1) NOT NULL,
+  `TipoUsuario` int(11) NOT NULL,
+  `Ativo` tinyint(1) NOT NULL,
+  `Excluido` tinyint(1) NOT NULL,
+  `DataAlteracao` datetime DEFAULT NULL,
+  `DataRegistro` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Extraindo dados da tabela `usuario`
+--
+
+INSERT INTO `usuario` (`UsuarioId`, `Nome`, `Login`, `Senha`, `Email`, `EmailConfirmado`, `TipoUsuario`, `Ativo`, `Excluido`, `DataAlteracao`, `DataRegistro`) VALUES
+('01edbd42-95f8-11ed-9a7a-641c6785fd4b', 'Administrador', 'admin', '8D969EEF6ECAD3C29A3A629280E686CFC3F5D5A86AFF3CA122C923ADC6C92', 'eloenay.pereira@gmail.com', 1, 1, 1, 0, NULL, '2023-01-16 00:00:00'),
+('88bfd68e-95fc-11ed-9a7a-641c6785fd4b', 'eloenay', 'eloenay', '8D969EEF6ECAD3C29A3A629280E686CFC3F5D5A86AFF3CA122C923ADC6C92', 'eloenay.pereira@gmail.com', 0, 2, 1, 0, '2023-01-17 00:19:41', '2023-01-17 00:18:57');
+
+--
+-- Acionadores `usuario`
+--
+DELIMITER $$
+CREATE TRIGGER `Usuario_IdentityTgr` BEFORE INSERT ON `usuario` FOR EACH ROW BEGIN
+SET NEW.UsuarioId = UUID();
+DROP TEMPORARY TABLE IF EXISTS tmpIdentity_Usuario;
+CREATE TEMPORARY TABLE tmpIdentity_Usuario (guid CHAR(36))ENGINE=MEMORY;
+INSERT INTO tmpIdentity_Usuario VALUES(New.UsuarioId);
+END
+$$
+DELIMITER ;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura da tabela `__migrationhistory`
+--
+
+CREATE TABLE `__migrationhistory` (
+  `MigrationId` varchar(150) CHARACTER SET utf8 NOT NULL,
+  `ContextKey` varchar(300) CHARACTER SET utf8 NOT NULL,
+  `Model` longblob NOT NULL,
+  `ProductVersion` varchar(32) CHARACTER SET utf8 NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Extraindo dados da tabela `__migrationhistory`
+--
+
+INSERT INTO `__migrationhistory` (`MigrationId`, `ContextKey`, `Model`, `ProductVersion`) VALUES
+('202009020012525_Initial_Prod', 'Gestao_Financeira.Migrations.Configuration', 0x1f8b0800000000000400ed5cdd6ee3b815be2fd07710745964ad248341b781bd8b4c2659049d24833859f46ec048b44354125d890a1c2cfa64bdd847da57e8a124531449c9d48feda41de42621793e1e1e9e3f5287f9e33fbf4f7f5e47a1f3829394d078e69e4c8e5d07c73e0d48bc9cb9195bfcf0a3fbf34f7ffed3f43288d6ceaf9b711ff838a08cd399fbccd8eaccf352ff1947289d44c44f684a176ce2d3c84301f54e8f8fffe69d9c7818205cc0729ce97d163312e1fc0ff8f382c63e5eb10c853734c0615ab643cf3c47756e5184d315f2f1ccfd05a70cd16f57244640441234016a86d7cc75ce438280a1390e17ae83e29832c480ddb3c714cf5942e3e57c050d287c785d6118b740618acb659c55c36d57747cca57e455841b283f4b198d3a029e7c2845e4a9e4bd04ed0a1182102f41d8ec95af3a17e4ccbd400c2f694290eba8b39d5d84091f691274b13913417de468638e848e802af19f23e7220b5996e0598c3396a0f0c8f99a3d85c4ff3b7e7da0ffc4f12ccec25066171886be5a03347d4de80a27ecf51e2fd4455c07aee3d5013c1541d09b88cbf566047ebf056ed05388857a48a299339ae05f708c13a00ebe22c67002bb7b1de05cc01a17ca9cb734c29bc9401fc1c25ce706adbfe078c99ec1f68ec1a6aec81a079b969283c798804102114b326ce0b07dd673465ee866da4f948618c59d412ed77e08e2198cf31931741e82d8908f041834e207125911dfe32549c19675da8e9c3ca6194a08ddbafd0aca2d7a21cb5c1b143c610234759d7b1ce663d267b22afcd1a4eaff2659df5542a37b1ad6e8abfe6f0f285962706c0fb465d09c6689df81d372e5462e2b5431aa6251eb14536ff8d3476c56203337f52a87d4eaa6aae5f6f25315f9611d55c5471f4f55a7de93abfa8c533f21928d1afcd5e9c79df8ab07b2a2f2c697f373ed54bb7a389f2f400c7fc46cb80719e4cb7e45214d0411f6498442d7f99ac06f6526f6a3ebcc7dc4b939edcc9a7d74dbaf93943cdf582e527541ad7e740c17294d60f0917a6f1b87a37849c1450f1759d21ed63f4a5ad6d539da2ae8de92b81d39c52f7449e296697733eb1cc7cfa86556f87517d35e468884079a16ce920b92446878aacb8395304d258889f6efb97caf5c7e7b803127e11dd35b35fd6e4e8077704ab00b2e2d2784be3c82af3133071d26aea4668d1db9cfc487759003a05e010ee80e1bdc80813e81ad241b18d46e696ce5a772e936c7b49d04171e4855ffd8dfd777f7c5bb9acbe6e8f47137573dfbb820192385b670246ad26c7232768e248b2437a29e20afd3ab102dabbbe01e1ea60e39a2b30165087012be82f2142c5cc7ecc3a9e2836e70f484937275f718266490b1c1e93283bf4fb4edaa0d074d5de1b41a7eaa8bb410de16818aad1c499ae31f4aba8bf23c8848cc0d0932c1c456a042105d047a9ea6d427b97cb424413a07d7a7bd8c03c7e6505ca59db2d6df80ccc80aa404063373ffa22d6a0bba08f215ba745eaf83eb1283d088137ed6423cd9e6122631d3e328897db242a1051f0a6dd76f057c5fc4746acf67bcc2313f195a487b043ec4744ab6b04d66534fd2a276e5927d6fd3ae1b1d71b5d979b660af43c6fcb042134653473c9e4c46d21dc3fc365bd5782bd149610ca21c3cf91eb4c4700eb170112d3a33d8fd74d7a0f15dcfc1b4a859c6ef4199f45377d37eb77c61b288356d9ad472b8df972235b2b03f3d6a94efdb53a3229de7a51d4021322cf81baf11fd04d660baf07e4c719962a6e5114ad5070e3ac74cff1e511d1f7435d3b4aa8e22fb360d46eedc8223d44f03113d5b10f2c8ac51e7ad0aa52475d342e40f30d2d0b60f35aa4a58a6a8620975396a1a6699934a70cd1be8d5576f2199da895517486352b535ad92f8356cd3d63c4a226fd291ee8b355d42b62ac1f6a5b724098314602ff230dc1aebe2d812e42cc39c8dfa5ac6b541a2d85ca708ff2bfaa65e519257364cbd86dabde90d5aade0bc2dd5f2952dcebc28e4bbf861debdb42d2a303c3f3554b8096ec54c8c266889955e1e46027c459294f11bb327c4ef2a2e82c8304c8a360d9e7733951a50f42ddb78e50d05ffbda06a2c699c34e255e2bc8215f282867cb1d8a8401aadc30b2b518892b6ba810b1a66516c716e6dc62b3e96ca40458b3d42f9c54b86289bec31aa0f5e324cd56a8fa47cf292e194ae6e98d5a5ad0a59f5d8234a899a0cd792bf713b56d449cbf03405567c896a1156f62279fc710ca619d0c262da889b845d2fcf92e5dd56f6d5aa10d507849a3654cdf658ea7db70ca8f6755359b9904a555ab9efb0c6559659c95865933dc6d84ef11d9967732ad3c7361bd02c0cb391724c19ef2e8895d53b3244d9648f51d6e2c818655387405814d6d4a260d1d41143ae92d1d0e4ce6e9e4ae4a9aa9b6a4860dbf0be270ecd89c381bc093fe08ee3490c48165ec448d562b3aaf7309672b46188d20a559f8d47fd669c5aa984ea887ad8c6d8b63666c6f27f900e6b876b7588985d1cb295c3f4b43cd86e7f2da79d748b21bcd49cbe90809f726f5ee7ff0a27bc7f92ff7a1112587035e206c56401a6587c4f773f4efeaabcb47b3bafdebc340d42c3c580e5d3b7eb38c0eb99fb9bf3efb7f01e6d99d7db6c2d57ee5176b599e10525fe334af4576843ca529f280d07d7a4f6023116a406203696d73f498f2b6a4bb42aea3254566d47ee576755ec7bb37272b233e7fa1fdf04e591739780a19e39c7a0b9edf38ff3f66a98a18cff1e6a37a6a255f299ec252ff81fe58913e14e7794274d2369e60eeda9f6fc29d8c3f3276ba392683b98d5bb31ebe6c742c36c7acc373c87097c7d0cb9f62cc704da03b3f6e8a621427747adbda91917557f32d32b7a1b6ab4fb78c4efb988b5c71ff8f86298c318e35dc4b2cf9b56e5bd83d11574b704c36b061b2bebf978612c68ab0ce7630fc7f03ef3655d644d2632b0685b3a84f62ba2361543f4aeb71c56cd76a0faebffa1726bd32bd12e55d1b512a1ee95dabdb6bff95bce0e2ba9df6099e2a0d2e90e1bff165dc0fe75a0a3f91f5a15ec0b9f47d2848e71e5ddea41b7e0f3360a97d58ab3864f66dd2a938bdb7cc8ad9eb8ee1459cc0e0a974dd38c5bd86c9a6184aa6713eca1cba1b5aded50eea9efd896c2d943d53a2b5bde5686aa6730ed45d16fa3a2b9ef02f7b183a3172cf75d6c47551fa72059ff360ade5cfa7fa3104d52b2ac20f87f1f8db15ff3e362cc75bca09b88a270b419a29c4f6f304301bffd491859209f41b78fd334ff1700e5bbe0cbe80907d7f15dc656198325e3e829acfde3211e96dae6cfabaeeb3c4fef56f92bfb3196006c127e5abf8b3f65240c04df57863ba406081eefcacb5bbe978c5fe22e5f0592fe8f299a804af18930fd80a3550860e95d3c472fb80f6f8f29fe8297c87fdd7ce16e06d9be1175b14f3f13b44c50949618153dfc093a1c44eb9ffe0b1a3b2e2076570000, '6.4.0');
+
+--
+-- Índices para tabelas despejadas
+--
+
+--
+-- Índices para tabela `categoria`
+--
+ALTER TABLE `categoria`
+  ADD PRIMARY KEY (`CategoriaId`),
+  ADD KEY `IX_UsuarioId` (`UsuarioId`) USING HASH;
+
+--
+-- Índices para tabela `financeiro`
+--
+ALTER TABLE `financeiro`
+  ADD PRIMARY KEY (`FinanceiroId`),
+  ADD KEY `IX_CategoriaId` (`CategoriaId`) USING HASH,
+  ADD KEY `IX_UsuarioId` (`UsuarioId`) USING HASH;
+
+--
+-- Índices para tabela `log`
+--
+ALTER TABLE `log`
+  ADD PRIMARY KEY (`LogId`),
+  ADD KEY `IX_UsuarioId` (`UsuarioId`) USING HASH;
+
+--
+-- Índices para tabela `usuario`
+--
+ALTER TABLE `usuario`
+  ADD PRIMARY KEY (`UsuarioId`);
+
+--
+-- Índices para tabela `__migrationhistory`
+--
+ALTER TABLE `__migrationhistory`
+  ADD PRIMARY KEY (`MigrationId`);
+
+--
+-- Limitadores para a tabela `categoria`
+--
+ALTER TABLE `categoria`
+  ADD CONSTRAINT `FK_Categoria_Usuario_UsuarioId` FOREIGN KEY (`UsuarioId`) REFERENCES `usuario` (`UsuarioId`);
+
+--
+-- Limitadores para a tabela `financeiro`
+--
+ALTER TABLE `financeiro`
+  ADD CONSTRAINT `FK_Financeiro_Categoria_CategoriaId` FOREIGN KEY (`CategoriaId`) REFERENCES `categoria` (`CategoriaId`),
+  ADD CONSTRAINT `FK_Financeiro_Usuario_UsuarioId` FOREIGN KEY (`UsuarioId`) REFERENCES `usuario` (`UsuarioId`);
+
+--
+-- Limitadores para a tabela `log`
+--
+ALTER TABLE `log`
+  ADD CONSTRAINT `FK_Log_Usuario_UsuarioId` FOREIGN KEY (`UsuarioId`) REFERENCES `usuario` (`UsuarioId`);
+COMMIT;
